@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useChatStore } from '../store/chatStore';
 import Sidebar from '../components/Sidebar';
 import ChatWindow from '../components/ChatWindow';
 
-export default function Chat() {
+export default function Chat({ darkMode, toggleDark }) {
   const navigate = useNavigate();
   const { activeChat } = useChatStore();
 
@@ -15,9 +15,9 @@ export default function Chat() {
 
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
-      <Sidebar />
+      <Sidebar darkMode={darkMode} toggleDark={toggleDark} />
       {activeChat ? (
-        <ChatWindow />
+        <ChatWindow darkMode={darkMode} />
       ) : (
         <div className="flex-1 flex items-center justify-center bg-gray-50">
           <div className="text-center">

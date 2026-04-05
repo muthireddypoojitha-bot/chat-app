@@ -1,11 +1,11 @@
 import { useChatStore } from '../store/chatStore';
 
-export default function Sidebar() {
+export default function Sidebar({ darkMode, toggleDark }) {
   const { contacts, activeChat, setActiveChat } = useChatStore();
   const userName = localStorage.getItem('chatUser') || 'You';
 
   return (
-    <div className="w-80 bg-white border-r border-gray-200 flex flex-col h-screen">
+    <div className="sidebar w-80 bg-white border-r border-gray-200 flex flex-col h-screen">
       {/* Header */}
       <div className="bg-green-600 text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -14,15 +14,22 @@ export default function Sidebar() {
           </div>
           <span className="font-semibold">{userName}</span>
         </div>
-        <span className="text-xl">💬</span>
+        {/* Dark mode toggle */}
+        <button
+          onClick={toggleDark}
+          className="text-xl hover:opacity-70 transition"
+          title="Toggle dark mode"
+        >
+          {darkMode ? '☀️' : '🌙'}
+        </button>
       </div>
 
       {/* Search */}
-      <div className="px-3 py-2 bg-gray-50 border-b">
+      <div className="search-box px-3 py-2 bg-gray-50 border-b">
         <input
           type="text"
           placeholder="🔍  Search or start new chat"
-          className="w-full bg-white border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-green-400"
+          className="search-input w-full bg-white border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-green-400"
         />
       </div>
 
@@ -32,8 +39,8 @@ export default function Sidebar() {
           <div
             key={contact.id}
             onClick={() => setActiveChat(contact.id)}
-            className={`flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 border-b border-gray-100 transition ${
-              activeChat === contact.id ? 'bg-gray-100' : ''
+            className={`contact-item flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 border-b border-gray-100 transition ${
+              activeChat === contact.id ? 'active bg-gray-100' : ''
             }`}
           >
             {/* Avatar */}
@@ -49,10 +56,17 @@ export default function Sidebar() {
             {/* Info */}
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-center">
-                <span className="font-semibold text-gray-800 text-sm">{contact.name}</span>
+                <span className="contact-name font-semibold text-gray-800 text-sm">{contact.name}</span>
                 <span className="text-xs text-gray-400">12:30</span>
               </div>
-              <p className="text-xs text-gray-500 truncate">{contact.lastMessage}</p>
+              <div className="flex justify-between items-center mt-1">
+                <p className="text-xs text-gray-500 truncate">{contact.lastMessage}</p>
+                {contact.unread > 0 && (
+                  <div className="min-w-5 h-5 bg-green-500 text-white text-xs rounded-full flex items-center justify-center px-1 ml-2 flex-shrink-0">
+                    {contact.unread}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         ))}

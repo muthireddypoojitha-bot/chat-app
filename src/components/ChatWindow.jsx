@@ -3,8 +3,9 @@ import { useChatStore } from '../store/chatStore';
 import EmojiPicker from 'emoji-picker-react';
 import MediaUpload from './MediaUpload';
 import ProfilePanel from './ProfilePanel';
+import { playNotificationSound } from '../notification';
 
-export default function ChatWindow() {
+export default function ChatWindow({ darkMode }) {
   const [text, setText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
@@ -34,6 +35,7 @@ export default function ChatWindow() {
           status: 'delivered',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         });
+        playNotificationSound();
       }, 2000);
     }, 1000);
   };
@@ -78,7 +80,6 @@ export default function ChatWindow() {
 
   return (
     <div className="flex-1 flex h-screen overflow-hidden">
-      {/* Main chat area */}
       <div className="flex-1 flex flex-col">
         {/* Header */}
         <div className="bg-green-600 text-white px-4 py-3 flex items-center gap-3 shadow">
@@ -88,10 +89,7 @@ export default function ChatWindow() {
           >
             {contact?.avatar}
           </div>
-          <div
-            className="flex-1 cursor-pointer"
-            onClick={() => setShowProfile(!showProfile)}
-          >
+          <div className="flex-1 cursor-pointer" onClick={() => setShowProfile(!showProfile)}>
             <div className="font-semibold">{contact?.name}</div>
             <div className="text-xs text-green-100">
               {contact?.status === 'online' ? '🟢 online' : '⚫ offline'}
@@ -103,8 +101,8 @@ export default function ChatWindow() {
 
         {/* Messages */}
         <div
-          className="flex-1 overflow-y-auto p-4 flex flex-col gap-2"
-          style={{ backgroundColor: '#e5ddd5' }}
+          className="chat-bg flex-1 overflow-y-auto p-4 flex flex-col gap-2"
+          style={{ backgroundColor: darkMode ? '#0d1418' : '#e5ddd5' }}
           onClick={() => setShowEmoji(false)}
         >
           {chatMessages.length === 0 && (
@@ -121,11 +119,10 @@ export default function ChatWindow() {
               <div
                 className={`max-w-xs px-3 py-2 rounded-lg shadow-sm text-sm ${
                   msg.sender === 'me'
-                    ? 'bg-green-100 rounded-br-none'
-                    : 'bg-white rounded-bl-none'
+                    ? 'msg-out bg-green-100 rounded-br-none'
+                    : 'msg-in bg-white rounded-bl-none'
                 }`}
               >
-                {/* Image message */}
                 {msg.type === 'image' && msg.preview && (
                   <img
                     src={msg.preview}
@@ -134,21 +131,15 @@ export default function ChatWindow() {
                     style={{ maxHeight: '200px', objectFit: 'cover' }}
                   />
                 )}
-
-                {/* File message */}
                 {msg.type === 'file' && (
                   <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-2 mb-1">
                     <span className="text-2xl">📄</span>
                     <span className="text-xs text-gray-700 truncate">{msg.text}</span>
                   </div>
                 )}
-
-                {/* Text message */}
                 {msg.type === 'text' && msg.text && (
                   <p className="text-gray-800">{msg.text}</p>
                 )}
-
-                {/* Timestamp + ticks */}
                 <div className="flex items-center justify-end gap-1 mt-1">
                   <span className="text-xs text-gray-400">{msg.timestamp}</span>
                   {msg.sender === 'me' && getStatusTick(msg.status)}
@@ -157,7 +148,6 @@ export default function ChatWindow() {
             </div>
           ))}
 
-          {/* Typing indicator */}
           {isTyping && (
             <div className="flex justify-start">
               <div className="bg-white px-4 py-2 rounded-lg shadow-sm flex gap-1 items-center">
@@ -170,7 +160,6 @@ export default function ChatWindow() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Emoji Picker */}
         {showEmoji && (
           <div className="absolute bottom-16 left-0 z-50">
             <EmojiPicker
@@ -182,7 +171,7 @@ export default function ChatWindow() {
         )}
 
         {/* Input */}
-        <div className="bg-gray-100 px-3 py-2 flex items-center gap-2 border-t relative">
+        <div className="chat-input bg-gray-100 px-3 py-2 flex items-center gap-2 border-t relative">
           <button
             onClick={(e) => { e.stopPropagation(); setShowEmoji(!showEmoji); }}
             className="text-2xl text-gray-500 hover:text-gray-700 transition"
@@ -196,7 +185,7 @@ export default function ChatWindow() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Type a message..."
-            className="flex-1 bg-white border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-green-400"
+            className="input-box flex-1 bg-white border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-green-400"
           />
           <button
             onClick={handleSend}
@@ -207,7 +196,6 @@ export default function ChatWindow() {
         </div>
       </div>
 
-      {/* Profile Panel */}
       {showProfile && (
         <ProfilePanel onClose={() => setShowProfile(false)} />
       )}
