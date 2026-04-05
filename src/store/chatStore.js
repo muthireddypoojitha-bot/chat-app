@@ -24,6 +24,15 @@ export const useChatStore = create((set, get) => ({
     )
   })),
 
+  deleteMessage: (chatId, msgId) => set(state => ({
+    messages: {
+      ...state.messages,
+      [chatId]: state.messages[chatId].map(m =>
+        m.id === msgId ? { ...m, deleted: true, text: 'This message was deleted' } : m
+      )
+    }
+  })),
+
   setActiveChat: (chatId) => set(state => ({
     activeChat: chatId,
     contacts: state.contacts.map(c =>
