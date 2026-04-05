@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { useChatStore } from '../store/chatStore';
+import NewGroup from './NewGroup';
 
 export default function Sidebar({ darkMode, toggleDark }) {
   const { contacts, activeChat, setActiveChat } = useChatStore();
+  const [showNewGroup, setShowNewGroup] = useState(false);
   const userName = localStorage.getItem('chatUser') || 'You';
 
   return (
@@ -14,14 +17,24 @@ export default function Sidebar({ darkMode, toggleDark }) {
           </div>
           <span className="font-semibold">{userName}</span>
         </div>
-        {/* Dark mode toggle */}
-        <button
-          onClick={toggleDark}
-          className="text-xl hover:opacity-70 transition"
-          title="Toggle dark mode"
-        >
-          {darkMode ? '☀️' : '🌙'}
-        </button>
+        <div className="flex items-center gap-3">
+          {/* New group button */}
+          <button
+            onClick={() => setShowNewGroup(true)}
+            className="text-xl hover:opacity-70 transition"
+            title="New Group"
+          >
+            👥
+          </button>
+          {/* Dark mode toggle */}
+          <button
+            onClick={toggleDark}
+            className="text-xl hover:opacity-70 transition"
+            title="Toggle dark mode"
+          >
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+        </div>
       </div>
 
       {/* Search */}
@@ -45,10 +58,12 @@ export default function Sidebar({ darkMode, toggleDark }) {
           >
             {/* Avatar */}
             <div className="relative">
-              <div className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">
-                {contact.avatar}
+              <div className={`w-12 h-12 rounded-full text-white flex items-center justify-center font-semibold text-sm flex-shrink-0 ${
+                contact.isGroup ? 'bg-blue-500' : 'bg-green-500'
+              }`}>
+                {contact.isGroup ? '👥' : contact.avatar}
               </div>
-              {contact.status === 'online' && (
+              {!contact.isGroup && contact.status === 'online' && (
                 <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
               )}
             </div>
@@ -56,7 +71,9 @@ export default function Sidebar({ darkMode, toggleDark }) {
             {/* Info */}
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-center">
-                <span className="contact-name font-semibold text-gray-800 text-sm">{contact.name}</span>
+                <span className="contact-name font-semibold text-gray-800 text-sm">
+                  {contact.name}
+                </span>
                 <span className="text-xs text-gray-400">12:30</span>
               </div>
               <div className="flex justify-between items-center mt-1">
@@ -71,6 +88,11 @@ export default function Sidebar({ darkMode, toggleDark }) {
           </div>
         ))}
       </div>
+
+      {/* New Group Modal */}
+      {showNewGroup && (
+        <NewGroup onClose={() => setShowNewGroup(false)} />
+      )}
     </div>
   );
 }
